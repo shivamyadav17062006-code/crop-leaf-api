@@ -4,6 +4,9 @@ from datetime import datetime
 from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
+from dotenv import load_dotenv
+
+load_dotenv()
 
 from classifier import LeafClassifier
 from advisor import diagnose, load_knowledge_map
