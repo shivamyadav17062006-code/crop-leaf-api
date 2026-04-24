@@ -1,4 +1,5 @@
 import os
+os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
 import csv
 from datetime import datetime
 from flask import Flask, request, jsonify, render_template
