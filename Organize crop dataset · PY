@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""
+Crop Leaf Dataset Organizer
+This script helps organize your crop leaf images into the proper folder structure
+for Google Teachable Machine training.
+"""
+
+import os
+import shutil
+from pathlib import Path
+
+# Define the dataset structure
+DATASET_CONFIG = {
+    'root_folder': 'crop_leaf_dataset',
+    'classes': [
+        {
+            'id': 1,
+            'folder_name': 'cereal_foodgrains',
+            'display_name': 'Cereal/Food Grains Crops',
+            'num_images': 20
+        },
+        {
+            'id': 2,
+            'folder_name': 'commercial_cash',
+            'display_name': 'Commercial/Cash Crops',
+            'num_images': 20
+        },
+        {
+            'id': 3,
+            'folder_name': 'horticulture',
+            'display_name': 'Horticulture Crops',
+            'num_images': 20
+        },
+        {
+            'id': 4,
+            'folder_name': 'plantation',
+            'display_name': 'Plantation Crops',
+            'num_images': 20
+        },
+        {
+            'id': 5,
+            'folder_name': 'medicinal',
+            'display_name': 'Medicinal Crops',
+            'num_images': 20
+        }
+    ]
+}
+
+
+def create_folder_structure():
+    """Create the folder structure for the dataset."""
+    root = Path(DATASET_CONFIG['root_folder'])
+    
+    # Create root folder
+    root.mkdir(exist_ok=True)
+    print(f"✓ Created root folder: {root}")
+    
+    # Create class folders
+    for class_info in DATASET_CONFIG['classes']:
+        class_folder = root / class_info['folder_name']
+        class_folder.mkdir(exist_ok=True)
+        print(f"✓ Created class folder: {class_folder}")
+    
+    print(f"\n✓ Folder structure created successfully!")
+    print(f"\nYour dataset structure:")
+    print(f"{DATASET_CONFIG['root_folder']}/")
+    for class_info in DATASET_CONFIG['classes']:
+        print(f"├── {class_info['folder_name']}/")
+    
+    return root
+
+
+def rename_images_in_folder(source_folder, class_name, num_images=20):
+    """
+    Rename images in a source folder to match the naming convention.
+    
+    Args:
+        source_folder: Path to folder containing images
+        class_name: Name of the class (e.g., 'cereal_foodgrains')
+        num_images: Expected number of images (default: 20)
+    """
+    source_path = Path(source_folder)
+    
+    if not source_path.exists():
+        print(f"✗ Source folder not found: {source_folder}")
+        return
+    
+    # Get all image files
+    image_extensions = ['.jpg', '.jpeg', '.png', '.JPG', '.JPEG', '.PNG']
+    images = []
+    for ext in image_extensions:
+        images.extend(list(source_path.glob(f'*{ext}')))
+    
+    images = sorted(images)[:num_images]
+    
+    if len(images) < num_images:
+        print(f"⚠ Warning: Found only {len(images)} images, expected {num_images}")
+    
+    # Rename images
+    for idx, img_path in enumerate(images, 1):
+        new_name = f"{class_name}_{idx:03d}.jpg"
+        new_path = img_path.parent / new_name
+        
+        # If the file is not already .jpg, we'll copy and convert the name
+        if img_path != new_path:
+            shutil.copy2(img_path, new_path)
+            print(f"✓ Renamed: {img_path.name} → {new_name}")
+
+
+def copy_organized_images(source_base_folder, dest_root):
+    """
+    Copy images from organized source folders to the dataset structure.
+    
+    Args:
+        source_base_folder: Base folder containing class subfolders
+        dest_root: Destination root folder (crop_leaf_dataset)
+    """
+    source_base = Path(source_base_folder)
+    dest_base = Path(dest_root)
+    
+    for class_info in DATASET_CONFIG['classes']:
+        class_name = class_info['folder_name']
+        source_class_folder = source_base / class_name
+        dest_class_folder = dest_base / class_name
+        
+        if not source_class_folder.exists():
+            print(f"⚠ Warning: Source folder not found: {source_class_folder}")
+            continue
+        
+        # Copy all images from source to destination
+        image_files = list(source_class_folder.glob('*.jpg')) + \
+                     list(source_class_folder.glob('*.jpeg')) + \
+                     list(source_class_folder.glob('*.png'))
+        
+        copied = 0
+        for img_file in image_files:
+            dest_file = dest_class_folder / img_file.name
+            shutil.copy2(img_file, dest_file)
+            copied += 1
+        
+        print(f"✓ Copied {copied} images to {class_name}/")
+
+
+def validate_dataset(root_folder):
+    """Validate that the dataset has the correct structure and image count."""
+    root = Path(root_folder)
+    total_images = 0
+    
+    print("\n" + "="*50)
+    print("DATASET VALIDATION")
+    print("="*50)
+    
+    for class_info in DATASET_CONFIG['classes']:
+        class_folder = root / class_info['folder_name']
+        
+        if not class_folder.exists():
+            print(f"✗ Missing folder: {class_info['folder_name']}")
+            continue
+        
+        # Count images
+        image_files = list(class_folder.glob('*.jpg')) + \
+                     list(class_folder.glob('*.jpeg')) + \
+                     list(class_folder.glob('*.png'))
+        
+        num_images = len(image_files)
+        total_images += num_images
+        
+        status = "✓" if num_images == class_info['num_images'] else "⚠"
+        print(f"{status} {class_info['display_name']}: {num_images}/{class_info['num_images']} images")
+    
+    print("="*50)
+    print(f"Total images: {total_images}/100")
+    print("="*50)
+    
+    if total_images == 100:
+        print("\n✓ Dataset is ready for Google Teachable Machine!")
+    else:
+        print(f"\n⚠ Dataset incomplete. Missing {100 - total_images} images.")
+
+
+def print_usage_instructions():
+    """Print instructions for using this script."""
+    print("\n" + "="*60)
+    print("CROP LEAF DATASET ORGANIZER - USAGE INSTRUCTIONS")
+    print("="*60)
+    print("\nThis script helps you organize images for Google Teachable Machine.\n")
+    print("OPTION 1: Create empty folder structure")
+    print("  Run: create_folder_structure()")
+    print("  Then manually place 20 images in each folder.\n")
+    print("OPTION 2: Rename existing images")
+    print("  If you have images in folders, use:")
+    print("  rename_images_in_folder('path/to/folder', 'class_name', 20)\n")
+    print("OPTION 3: Validate your dataset")
+    print("  Run: validate_dataset('crop_leaf_dataset')")
+    print("  This checks if you have exactly 20 images per class.\n")
+    print("="*60)
+
+
+def main():
+    """Main function to run the organizer."""
+    print_usage_instructions()
+    
+    print("\n🌱 Creating folder structure...")
+    root = create_folder_structure()
+    
+    print("\n📝 Instructions:")
+    print("1. Place 20 leaf images in each class folder")
+    print("2. Run: validate_dataset('crop_leaf_dataset') to check")
+    print("3. Go to https://teachablemachine.withgoogle.com/")
+    print("4. Create Image Project → Standard image model")
+    print("5. Upload images from each folder to corresponding class")
+    print("6. Train your model!")
+    
+    print("\n" + "="*60)
+    print("Example crop types for each class:")
+    print("="*60)
+    print("1. Cereal/Food Grains: Rice, Wheat, Maize, Barley, Millets")
+    print("2. Commercial/Cash: Cotton, Sugarcane, Tea, Coffee, Jute")
+    print("3. Horticulture: Tomato, Potato, Mango, Banana, Grapes")
+    print("4. Plantation: Coconut, Oil Palm, Cashew, Areca Nut, Cocoa")
+    print("5. Medicinal: Aloe Vera, Tulsi, Neem, Turmeric, Ashwagandha")
+    print("="*60)
+
+
+if __name__ == "__main__":
+    main()

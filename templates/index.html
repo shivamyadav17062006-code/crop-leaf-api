@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🌿 Smart AI Farm Advisor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0f0d;
+      --surface:   #111a14;
+      --card:      #172019;
+      --border:    #1e3024;
+      --green:     #22c55e;
+      --green2:    #16a34a;
+      --green-dim: #14532d;
+      --text:      #e2ffe8;
+      --muted:     #6b8f74;
+      --danger:    #ef4444;
+      --warn:      #f59e0b;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      padding: 1.25rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-left { display: flex; align-items: center; gap: .75rem; }
+    .logo { font-size: 1.6rem; }
+    header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.3px; }
+    header p  { font-size: .75rem; color: var(--muted); margin-top: .1rem; }
+
+    main {
+      width: 100%;
+      max-width: 860px;
+      padding: 2.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .banner {
+      width: 100%;
+      padding: 1rem;
+      border-radius: 1rem;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    #status-banner { background: #271d05; border: 1px solid #f59e0b; color: #f59e0b; display: none; }
+    #warning-banner { background: #2a1111; border: 1px solid var(--danger); color: var(--danger); display: none; }
+
+    #dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 1.25rem;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all .25s;
+      background: var(--surface);
+      position: relative;
+    }
+    #dropzone:hover, #dropzone.drag { border-color: var(--green); background: #0d1a10; }
+    #dropzone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .drop-icon { font-size: 2.5rem; margin-bottom: .5rem; }
+    #dropzone h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: .4rem; }
+    #dropzone p { color: var(--muted); font-size: .85rem; }
+
+    .symptom-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      padding: 1.25rem;
+    }
+    .symptom-header { display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.75rem; }
+    .symptom-section h3 { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+    #symptoms-input {
+      width: 100%;
+      height: 60px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: .75rem;
+      padding: .75rem;
+      color: var(--text);
+      font-family: inherit;
+      resize: none;
+      font-size: .9rem;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .input-group label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .input-group input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem;
+      border-radius: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    #preview-wrap {
+      display: none;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    #preview-wrap.show { display: block; }
+    #preview-img { width: 100%; max-height: 300px; object-fit: contain; display: block; background: #060d08; }
+    .preview-meta { padding: .75rem 1.25rem; font-size: .8rem; color: var(--muted); border-top: 1px solid var(--border); display: flex; justify-content: space-between; }
+
+    #btn-classify {
+      display: none;
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, var(--green2), #15803d);
+      color: #fff;
+      border: none;
+      border-radius: .9rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    #btn-classify.show { display: block; }
+
+    /* ── RESULTS ─────────────────────────────────────────── */
+    .result-grid {
+        display: none;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    .result-grid.show { display: grid; animation: fadeInUp 0.4s ease; }
+
+    @keyframes fadeInUp { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 1.25rem; padding: 1.25rem; }
+    .card-full { grid-column: 1 / -1; }
+    .tag { font-size: 0.7rem; font-weight: 800; padding: 0.2rem 0.5rem; border-radius: 4px; text-transform: uppercase; }
+    
+    .hindi-card { background: linear-gradient(135deg, #1e3a24, #111a14); border-color: var(--green-dim); }
+    .hindi-advice { font-size: 1.1rem; line-height: 1.6; color: #fff; font-weight: 500; }
+
+    .info-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; display: block; }
+    .info-value { font-size: 1rem; font-weight: 600; color: #fff; }
+
+    .action-badge { width: 32px; height: 32px; background: var(--green-dim); border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 0.75rem; }
+
+    footer { padding: 2rem; color: var(--muted); font-size: .75rem; text-align: center; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="logo">🌿</div>
+    <div>
+      <h1>Smart AI Farm Advisor</h1>
+      <p>AI Farmer Assistant (Phase 2)</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- SIMULATION BANNER -->
+  <div id="status-banner" class="banner">
+    <span style="font-size: 1.2rem;">⚡</span>
+    <div>
+      <strong>Simulation Mode:</strong> No model found. Results are generated for testing.
+    </div>
+  </div>
+
+  <!-- LOW CONFIDENCE WARNING -->
+  <div id="warning-banner" class="banner">
+    <span style="font-size: 1.2rem;">⚠️</span>
+    <div>
+      <strong>Low Confidence:</strong> Prediction quality is low. Please retake the photo with better lighting and focus on the leaf.
+    </div>
+  </div>
+
+  <div id="dropzone">
+    <input type="file" id="file-input" accept="image/*"/>
+    <div class="drop-icon">📸</div>
+    <h2>Identify Crop Disease</h2>
+    <p>Upload a clear photo of the leaf</p>
+  </div>
+
+  <div class="symptom-section">
+      <div class="symptom-header">
+          <h3>Farm Conditions & Weather</h3>
+          <button id="btn-get-location" style="background:none; border: 1px solid var(--green-dim); color: var(--green); padding: 0.2rem 0.6rem; border-radius: 0.4rem; font-size: 0.7rem; cursor:pointer;">📍 Use Auto Location</button>
+      </div>
+      <div class="input-grid">
+          <div class="input-group">
+              <label>Temperature (°C)</label>
+              <input type="number" id="input-temp" placeholder="e.g. 28"/>
+          </div>
+          <div class="input-group">
+              <label>Humidity (%)</label>
+              <input type="number" id="input-hum" placeholder="e.g. 75"/>
+          </div>
+          <div class="input-group">
+              <label>Rainfall (mm)</label>
+              <input type="number" id="input-rain" placeholder="e.g. 10"/>
+          </div>
+      </div>
+      
+      <div class="symptom-header" style="margin-top: 1.5rem;">
+          <h3>Disease Observation</h3>
+          <button id="btn-quick-test" style="background:none; border: 1px solid var(--green-dim); color: var(--green); padding: 0.2rem 0.6rem; border-radius: 0.4rem; font-size: 0.7rem; cursor:pointer;">⚡ Quick Test Sample</button>
+      </div>
+      <div class="input-grid" style="margin-bottom: 1rem;">
+          <div class="input-group">
+              <label>Leaf Infection (%)</label>
+              <input type="number" id="input-inf" placeholder="e.g. 30" value="20"/>
+          </div>
+          <div class="input-group">
+              <label>Spread Rate (Days)</label>
+              <input type="number" id="input-spread" placeholder="e.g. 5" value="5"/>
+          </div>
+      </div>
+      <textarea id="symptoms-input" placeholder="e.g. brown spots, yellow halo, white powder..."></textarea>
+      
+      <input type="hidden" id="input-lat" value=""/>
+      <input type="hidden" id="input-lon" value=""/>
+  </div>
+
+  <div id="preview-wrap">
+    <img id="preview-img" alt="Preview"/>
+    <div class="preview-meta">
+      <span id="file-meta"></span>
+      <button id="btn-clear" style="background:none; border:none; color:var(--danger); cursor:pointer; font-size:0.8rem;">✕ Discard</button>
+    </div>
+  </div>
+
+  <button id="btn-classify">🔍 Identify & Get Advice</button>
+
+  <!-- RESULTS GRID -->
+  <div class="result-grid" id="result-container">
+    
+    <div class="card hindi-card card-full">
+      <span class="info-label">🇮🇳 किसान सलाह (Hindi Advice)</span>
+      <p class="hindi-advice" id="out-hindi">—</p>
+    </div>
+
+    <div class="card card-full">
+      <div style="display: flex; justify-content: space-between; align-items: start;">
+        <div>
+            <span class="info-label">Current Diagnosis</span>
+            <div class="info-value" id="out-disease" style="font-size: 1.4rem;">—</div>
+            <p style="font-size: 0.7rem; color: var(--muted); margin-top: 0.4rem;" id="out-class">Detected Class: —</p>
+        </div>
+        <div style="text-align: right;">
+            <span class="info-label">Severity Score</span>
+            <div class="info-value" id="out-sev-score" style="font-size: 1.8rem; line-height: 1;">0</div>
+            <div style="margin-top: 0.2rem;">
+                <span id="out-sev" class="tag" style="background:#333">Unknown</span>
+            </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+        <span class="info-label">Crop Health</span>
+        <div class="info-value" id="out-health">100%</div>
+        <p style="font-size: 0.7rem; color: var(--green); margin-top: 0.4rem;">Based on Severity</p>
+    </div>
+
+    <div class="card">
+        <span class="info-label">Weather Risk</span>
+        <div class="info-value" id="out-weather-risk">—</div>
+        <p style="font-size: 0.7rem; color: var(--muted); margin-top: 0.4rem;" id="out-weather-data">Temp: - | Hum: - | Rain: -</p>
+    </div>
+
+    <div class="card card-full">
+        <div class="action-badge">💊</div>
+        <span class="info-label">Recommended Medicine / Treatment</span>
+        <div class="info-value" style="font-weight: 500;" id="out-med">—</div>
+    </div>
+
+    <div class="card card-full">
+        <div class="action-badge">🧪</div>
+        <span class="info-label">Fertilizer & Nutrition Advice</span>
+        <div class="info-value" style="font-weight: 500;" id="out-fert">—</div>
+    </div>
+
+    <div class="card card-full">
+        <div class="action-badge">🛡️</div>
+        <span class="info-label">Prevention Strategy</span>
+        <div class="info-value" style="font-weight: 500;" id="out-prev">—</div>
+    </div>
+
+    <div class="card card-full" style="background: linear-gradient(135deg, #182a35, #111a14); border-color: #0ea5e9;">
+        <span class="info-label" style="color: #38bdf8;">🤖 ChatGPT AI Advisory</span>
+        <div class="info-value hindi-advice" id="out-ai">—</div>
+    </div>
+
+    <div class="card card-full" style="background: transparent; border: none; padding: 0.5rem;">
+        <p style="text-align: center; color: var(--muted); font-size: 0.7rem;">Diagnosis saved to farm history log and synced to Cloud Sheets.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer>Expert AI Farm Advisor · Phase 2 Expansion</footer>
+
+<script>
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('file-input');
+const symptomsIn = document.getElementById('symptoms-input');
+const previewWrap = document.getElementById('preview-wrap');
+const btnClassify = document.getElementById('btn-classify');
+const resultGrid = document.getElementById('result-container');
+
+let currentFile = null;
+
+// UI Helpers
+const setV = (id, val) => document.getElementById(id).textContent = val;
+
+// Status & History
+async function checkStatus() {
+    try {
+        const res = await fetch('/status');
+        const data = await res.json();
+        document.getElementById('status-banner').style.display = data.simulation_mode ? 'flex' : 'none';
+    } catch(e) {}
+}
+checkStatus();
+
+// File Handlers
+fileInput.addEventListener('change', e => handle(e.target.files[0]));
+dropzone.addEventListener('drop', e => { e.preventDefault(); handle(e.dataTransfer.files[0]); });
+dropzone.addEventListener('dragover', e => e.preventDefault());
+
+function handle(file) {
+    if(!file) return;
+    currentFile = file;
+    document.getElementById('preview-img').src = URL.createObjectURL(file);
+    document.getElementById('file-meta').textContent = `${file.name} (${(file.size/1024).toFixed(0)} KB)`;
+    previewWrap.classList.add('show');
+    btnClassify.classList.add('show');
+}
+
+document.getElementById('btn-clear').onclick = () => {
+    currentFile = null;
+    previewWrap.classList.remove('show');
+    btnClassify.classList.remove('show');
+    resultGrid.classList.remove('show');
+};
+
+// Prediction
+btnClassify.onclick = async () => {
+    btnClassify.disabled = true;
+    btnClassify.textContent = "⏳ Analyzing...";
+    
+    const fd = new FormData();
+    if(currentFile) fd.append('image', currentFile);
+    fd.append('symptoms', symptomsIn.value);
+    
+    // Add phase 3 inputs
+    if(document.getElementById('input-lat').value) fd.append('lat', document.getElementById('input-lat').value);
+    if(document.getElementById('input-lon').value) fd.append('lon', document.getElementById('input-lon').value);
+    if(document.getElementById('input-temp').value) fd.append('temp', document.getElementById('input-temp').value);
+    if(document.getElementById('input-hum').value) fd.append('humidity', document.getElementById('input-hum').value);
+    if(document.getElementById('input-rain').value) fd.append('rainfall', document.getElementById('input-rain').value);
+    if(document.getElementById('input-inf').value) fd.append('leaf_infection', document.getElementById('input-inf').value);
+    if(document.getElementById('input-spread').value) fd.append('spread_rate', document.getElementById('input-spread').value);
+
+    try {
+        const res = await fetch('/predict', { method: 'POST', body: fd });
+        const data = await res.json();
+        show(data);
+    } catch(e) { alert("Server connection failed."); }
+    finally {
+        btnClassify.disabled = false;
+        btnClassify.textContent = "🔍 Identify & Get Advice";
+    }
+};
+
+document.getElementById('btn-get-location').onclick = () => {
+    if(navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(pos => {
+            document.getElementById('input-lat').value = pos.coords.latitude;
+            document.getElementById('input-lon').value = pos.coords.longitude;
+            document.getElementById('btn-get-location').textContent = "✅ Location Added";
+            document.getElementById('btn-get-location').style.color = "var(--green)";
+        });
+    } else {
+        alert("Geolocation not supported by this browser.");
+    }
+};
+
+document.getElementById('btn-quick-test').onclick = async () => {
+    symptomsIn.value = "brown spots, yellow halo, concentric rings";
+    try {
+        const res = await fetch('/predict_sample', { method: 'POST' });
+        const data = await res.json();
+        show(data);
+    } catch(e) {}
+};
+
+function show(data) {
+    if(data.error) { alert(data.error); return; }
+    document.getElementById('warning-banner').style.display = (data.status === 'low_confidence') ? 'flex' : 'none';
+    
+    setV('out-hindi', data.hindi_advice);
+    setV('out-ai', data.chatgpt_advice || 'Advisory currently unavailable.');
+    setV('out-disease', data.disease);
+    // setV('out-conf', (data.confidence * 100).toFixed(1) + '%'); // Decided to hide this for cleaner UX in Phase 3
+    setV('out-class', `Detected Category: ${data.crop_class.replace('_',' ')} (${(data.confidence * 100).toFixed(1)}% Conf)`);
+    setV('out-med', data.medicine);
+    setV('out-fert', data.fertilizer);
+    setV('out-prev', data.prevention);
+    
+    // Phase 3 Data
+    setV('out-sev-score', data.severity_score || 0);
+    setV('out-health', Math.max(0, 100 - (data.severity_score || 0)) + '%');
+    
+    const wRisk = document.getElementById('out-weather-risk');
+    wRisk.textContent = data.weather_risk ? data.weather_risk.toUpperCase() + " RISK" : "UNKNOWN";
+    wRisk.style.color = {high: '#ef4444', medium: '#f59e0b', low: '#22c55e'}[(data.weather_risk || 'low').toLowerCase()] || '#fff';
+    
+    if(data.weather_data) {
+        setV('out-weather-data', `${data.weather_data.temp}°C | ${data.weather_data.humidity}% Hum | ${data.weather_data.rainfall}mm Rain`);
+    }
+
+    const sev = document.getElementById('out-sev');
+    sev.textContent = (data.severity_category || data.severity).toUpperCase();
+    sev.style.background = {high: '#ef4444', medium: '#f59e0b', low: '#22c55e', none: '#333'}[data.severity] || '#333';
+    
+    resultGrid.classList.add('show');
+    resultGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>

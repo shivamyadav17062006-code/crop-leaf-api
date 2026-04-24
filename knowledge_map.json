@@ -1,0 +1,172 @@
+{
+  "cereal_foodgrains": {
+    "display": "Cereal / Food Grains",
+    "hindi": "अनाज और खाद्यान्न",
+    "crops": ["Rice", "Wheat", "Maize", "Barley", "Millet", "Jowar", "Bajra"],
+    "diseases": {
+      "Blast": {
+        "symptoms": ["grey lesions", "diamond shaped spots", "neck rot"],
+        "causes": ["Magnaporthe oryzae fungus", "high humidity"],
+        "severity": "high",
+        "medicine": "Tricyclazole spray or Carbendazim fungicide.",
+        "prevention": "Use resistant varieties, maintain balanced fertilizer.",
+        "fertilizer": "Apply Potash (MOP) to improve disease resistance. Avoid excessive Nitrogen.",
+        "hindi_advice": "ट्राइसाइक्लोजोल का छिड़काव करें। अधिक नाइट्रोजन वाले उर्वरकों से बचें और पोटाश का प्रयोग करें।"
+      },
+      "Rust": {
+        "symptoms": ["orange pustules", "rust colored patches"],
+        "causes": ["Puccinia fungus", "cool humid weather"],
+        "severity": "medium",
+        "medicine": "Mancozeb or Propiconazole fungicide spray.",
+        "prevention": "Crop rotation and early sowing can reduce infection risk.",
+        "fertilizer": "Use NPK (12:32:16) for balanced growth.",
+        "hindi_advice": "मैन्कोजेब या प्रोपिकोनाजोल का छिड़काव करें। फसल चक्र अपनाएं और समय पर बुवाई करें।"
+      },
+      "Healthy": {
+        "symptoms": [],
+        "causes": [],
+        "severity": "none",
+        "medicine": "No medicine needed. Crop is healthy.",
+        "prevention": "Continue regular monitoring and balanced irrigation.",
+        "fertilizer": "Standard NPK dose based on crop stage.",
+        "hindi_advice": "फसल स्वस्थ है। नियमित निगरानी जारी रखें और संतुलित सिंचाई करें।"
+      }
+    }
+  },
+  "commercial_cash": {
+    "display": "Commercial / Cash Crops",
+    "hindi": "व्यावसायिक फसलें",
+    "crops": ["Cotton", "Sugarcane", "Tea", "Tobacco", "Jute", "Coffee", "Rubber"],
+    "diseases": {
+      "Leaf Curl": {
+        "symptoms": ["curled leaves", "downward rolling", "stunted growth"],
+        "causes": ["Leaf curl virus", "whitefly vector"],
+        "severity": "high",
+        "medicine": "Remove infected plants. Use Imidacloprid for whitefly control.",
+        "prevention": "Control whitefly population. Use resistant varieties.",
+        "fertilizer": "Zinc and Magnesium supplements help recover stunted growth.",
+        "hindi_advice": "संक्रमित पौधों को हटा दें। सफ़ेद मक्खी के नियंत्रण के लिए इमिडाक्लोप्रिड का प्रयोग करें।"
+      },
+      "Red Rot (Sugarcane)": {
+        "symptoms": ["red internal stalk tissue", "sour smell"],
+        "causes": ["Colletotrichum falcatum fungus"],
+        "severity": "high",
+        "medicine": "Carbendazim sett treatment before planting.",
+        "prevention": "Avoid waterlogging. Use healthy seed setts.",
+        "fertilizer": "Apply Urea and Super Phosphate (SSP) in recommended doses.",
+        "hindi_advice": "बुवाई से पहले कार्बेन्डाजिम से सेट का उपचार करें। जलभराव से बचें और स्वस्थ बीज का प्रयोग करें।"
+      },
+      "Healthy": {
+        "symptoms": [],
+        "causes": [],
+        "severity": "none",
+        "medicine": "No medicine needed.",
+        "prevention": "Scout for pests regularly. Maintain soil health.",
+        "fertilizer": "Balanced application of Nitrogen and Potash.",
+        "hindi_advice": "आपकी व्यावसायिक फसल स्वस्थ है। नियमित रूप से कीटों की जांच करें।"
+      }
+    }
+  },
+  "horticulture": {
+    "display": "Horticulture Crops",
+    "hindi": "बागवानी फसलें",
+    "crops": ["Tomato", "Potato", "Mango", "Banana", "Cabbage", "Brinjal", "Onion"],
+    "diseases": {
+      "Early Blight": {
+        "symptoms": ["brown circular spots", "yellow halo", "concentric rings"],
+        "causes": ["Alternaria solani fungus"],
+        "severity": "medium",
+        "medicine": "Mancozeb or Chlorothalonil spray.",
+        "prevention": "Avoid overhead watering, ensure proper plant spacing.",
+        "fertilizer": "High Potassium helps strengthen cell walls against fungi.",
+        "hindi_advice": "मैन्कोजेब या क्लोरोथालोनिल का छिड़काव करें। पौधों के बीच उचित दूरी रखें और ऊपर से सिंचाई न करें।"
+      },
+      "Late Blight": {
+        "symptoms": ["dark water-soaked lesions", "white mold on underside"],
+        "causes": ["Phytophthora infestans"],
+        "severity": "high",
+        "medicine": "Metalaxyl or Cymoxanil spray immediately.",
+        "prevention": "Use certified seeds. Remove and destroy infected residues.",
+        "fertilizer": "Avoid excess Urea; use balanced NPK fertilizers.",
+        "hindi_advice": "मेटालेक्सिल का तुरंत छिड़काव करें। संक्रमित पौधों को नष्ट करें और संतुलित उर्वरकों का ही प्रयोग करें।"
+      },
+      "Powdery Mildew": {
+        "symptoms": ["white powdery coating", "leaf curling"],
+        "causes": ["Erysiphe fungus", "dry humid conditions"],
+        "severity": "low",
+        "medicine": "Sulfur spray or Wettable sulfur (80% WP).",
+        "prevention": "Improve air circulation through pruning and spacing.",
+        "fertilizer": "Organic compost and seaweed extract can boost immunity.",
+        "hindi_advice": "सल्फर का छिड़काव करें। पौधों के बीच हवा का संचार सुधारें और जैविक खाद का प्रयोग करें।"
+      },
+      "Healthy": {
+        "symptoms": [],
+        "causes": [],
+        "severity": "none",
+        "medicine": "No medicine needed.",
+        "prevention": "Pruning and regular weeding to ensure plant health.",
+        "fertilizer": "Standard vegetable / fruit mix fertilizer.",
+        "hindi_advice": "बागवानी पौधे स्वस्थ हैं। छंटाई और नियमित निराई जारी रखें।"
+      }
+    }
+  },
+  "plantation": {
+    "display": "Plantation Crops",
+    "hindi": "बागान फसलें",
+    "crops": ["Coconut", "Cashew", "Areca Nut", "Cocoa", "Cardamom", "Clove"],
+    "diseases": {
+      "Bud Rot (Coconut)": {
+        "symptoms": ["rotting crown bud", "foul smell"],
+        "causes": ["Phytophthora palmivora"],
+        "severity": "high",
+        "medicine": "Bordeaux mixture spray or Copper oxychloride paste.",
+        "prevention": "Ensure good drainage and air flow in the canopy.",
+        "fertilizer": "Borax and Coconut special NPK mix.",
+        "hindi_advice": "बोर्डो मिश्रण का छिड़काव करें। जल निकासी सुनिश्चित करें और नारियल विशेष उर्वरक का प्रयोग करें।"
+      },
+      "Healthy": {
+        "symptoms": [],
+        "causes": [],
+        "severity": "none",
+        "medicine": "Healthy plantation.",
+        "prevention": "Regular canopy inspection and cleaning.",
+        "fertilizer": "Annual application of organic manure and NPK.",
+        "hindi_advice": "बागान स्वस्थ है। नियमित रूप से सफाई और जैविक खाद का प्रयोग जारी रखें।"
+      }
+    }
+  },
+  "medicinal": {
+    "display": "Medicinal / Aromatic Plants",
+    "hindi": "औषधीय पौधे",
+    "crops": ["Neem", "Tulsi", "Aloe Vera", "Turmeric", "Ginger", "Ashwagandha", "Mint"],
+    "diseases": {
+      "Leaf Spot": {
+        "symptoms": ["circular brown spots", "yellow border"],
+        "causes": ["Alternaria fungus", "high moisture"],
+        "severity": "low",
+        "medicine": "Copper oxychloride (3g/L) or organic neem oil spray.",
+        "prevention": "Maintain moderate watering; avoid wetting leaves at night.",
+        "fertilizer": "Vermicompost and Bio-fertilizers are recommended.",
+        "hindi_advice": "नीम के तेल या कॉपर ऑक्सीक्लोराइड का छिड़काव करें। रात में सिंचाई से बचें और वर्मीकम्पोस्ट का प्रयोग करें।"
+      },
+      "Rhizome Rot (Ginger)": {
+        "symptoms": ["yellowing leaves", "soft wilting rhizome"],
+        "causes": ["Pythium fungus", "waterlogging"],
+        "severity": "high",
+        "medicine": "Metalaxyl drench if infection is detected early.",
+        "prevention": "Select healthy seed rhizomes; use raised beds for drainage.",
+        "fertilizer": "Gypsum and Potash help in rhizome development and health.",
+        "hindi_advice": "मेटालेक्सिल से उपचार करें। जल निकासी के लिए उठी हुई क्यारियों का प्रयोग करें और जिप्सम डालें।"
+      },
+      "Healthy": {
+        "symptoms": [],
+        "causes": [],
+        "severity": "none",
+        "medicine": "Healthy medicinal plants.",
+        "prevention": "Organic cultivation best practices.",
+        "fertilizer": "Liquid seaweed fertilizer or vermicompost.",
+        "hindi_advice": "आपके औषधीय पौधे स्वस्थ हैं। जैविक खेती के तरीकों का पालन करें।"
+      }
+    }
+  }
+}

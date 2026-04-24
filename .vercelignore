@@ -1,0 +1,14 @@
+venv/
+__pycache__/
+crop_leaf_dataset/
+ngrok
+ngrok.log
+history.csv
+.DS_Store
+*.pyc
+Organize crop dataset · PY
+auto_sort_crops.py
+evaluate.py
+restart_app.py
+crop list
+uploads/

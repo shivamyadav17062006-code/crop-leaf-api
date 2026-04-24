@@ -1,0 +1,10 @@
+flask
+flask-cors
+requests
+numpy
+pillow
+opencv-python-headless
+openai
+gunicorn
+tensorflow-cpu
+python-dotenv

@@ -1,0 +1,9 @@
+.vercel
+venv/
+ngrok
+__pycache__/
+uploads/
+crop_leaf_dataset/
+*.log
+.DS_Store
+.env
