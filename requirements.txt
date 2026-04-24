@@ -4,7 +4,7 @@ requests
 numpy
 pillow
 opencv-python-headless
-openai
+openai==0.28.1
 gunicorn
 tensorflow==2.13.0
 python-dotenv

@@ -85,118 +85,126 @@ def predict():
     leaf_infection = request.form.get('leaf_infection', type=float, default=20.0)
     spread_rate = request.form.get('spread_rate', type=float, default=5.0)
     
-    if file.filename == '':
-        return jsonify({'error': 'No file selected'}), 400
-
-    # 5. File Type Check
-    if not file.filename.lower().endswith(('.png', '.jpg', '.jpeg')):
-        return jsonify({'error': 'Invalid file type. Supports: PNG, JPG, JPEG'}), 400
-
-    filename = secure_filename(file.filename)
-    filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-    
-    # 6. Debug Print
-    print(f"📂 Processing Image: {filepath}")
-    
-    file.save(filepath)
-
-    # 1. ML Prediction (Crop Class)
-    raw_crop_class, confidence, all_scores = classifier.predict(filepath)
-    crop_class = map_crop_class(raw_crop_class)
-
-    # --- SMART LOGIC ---
-    status_msg = "success"
-    if confidence < 0.6 and not classifier.simulation_mode:
-        status_msg = "low_confidence"
-    
-    # 2. Rule Engine Diagnosis (Specific Disease)
-    advisor_result = diagnose(symptoms, crop_class if confidence > 0.5 else None)
-
-    disease = advisor_result['disease']
-    severity = advisor_result['severity']
-    
-    # 3. CV Feature Extraction (always run for context)
-    cv_features = extract_features(filepath)
-    
-    # 4. Smart Fallback if unknown
-    if disease in ["Undetermined", "Unknown"]:
-        cv_rule_result = rule_based_cv_diagnosis(cv_features)
-        
-        if cv_rule_result != "Unknown":
-            disease = cv_rule_result
-            severity = "medium"
-        else:
-            disease = "Possible Nutrient Deficiency"
-            severity = "low"
-            
-        advisor_result['medicine'] = "Adjust nutrient balance following soil test recommendations."
-        advisor_result['prevention'] = "Maintain balanced NPK applications and monitor."
-
-    # --- Weather & Severity Scoring Phase 3 ---
-    if manual_temp is not None and manual_hum is not None and manual_rain is not None:
-        weather_data = {"temp": manual_temp, "humidity": manual_hum, "rainfall": manual_rain}
-    elif lat is not None and lon is not None:
-        weather_data = get_weather(lat, lon)
-    else:
-        weather_data = {"temp": 28, "humidity": 65, "rainfall": 10} # fallback defaults
-        
-    weather_risk_level, weather_risk_score = calculate_weather_risk(
-        weather_data['temp'], weather_data['humidity'], weather_data['rainfall']
-    )
-    
-    sev_score, sev_cat, sev_color = calculate_severity_score(
-        leaf_infection, spread_rate, weather_risk_score
-    )
-    
-    # Override severity color based on calculated score
-    severity = sev_color
-
-    # --- Week 3: ChatGPT Advice Layer (now crop-specific) ---
-    ai_advice = get_chatgpt_advice(
-        disease, sev_cat, weather_data,
-        crop_class=crop_class, symptoms=symptoms, cv_features=cv_features
-    )
-
-    # 4. Final Result Assembly
-    result = {
-        'status': status_msg,
-        'crop_class': crop_class,
-        'confidence': confidence,
-        'all_scores': all_scores,
-        'disease': disease,
-        'severity': severity,
-        'medicine': advisor_result['medicine'],
-        'prevention': advisor_result['prevention'],
-        'fertilizer': advisor_result['fertilizer'],
-        'hindi_advice': advisor_result['hindi_advice'],
-        'chatgpt_advice': ai_advice,
-        'timestamp': datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        'weather_risk': weather_risk_level,
-        'weather_data': weather_data,
-        'severity_score': sev_score,
-        'severity_category': sev_cat
-    }
-
-    # --- Week 4: Google Sheets / DB Integrations ---
-    # Log to local CSV
     try:
-        with open(HISTORY_FILE, 'a', newline='') as f:
-            writer = csv.writer(f)
-            writer.writerow([
-                result['timestamp'], 
-                filename, 
-                crop_class, 
-                f"{confidence:.2f}", 
-                result['disease'], 
-                result['severity']
-            ])
+        if file.filename == '':
+            return jsonify({'error': 'No file selected'}), 400
+
+        # 5. File Type Check
+        if not file.filename.lower().endswith(('.png', '.jpg', '.jpeg')):
+            return jsonify({'error': 'Invalid file type. Supports: PNG, JPG, JPEG'}), 400
+
+        filename = secure_filename(file.filename)
+        filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+        
+        # 6. Debug Print
+        print(f"📂 Processing Image: {filepath}")
+        
+        file.save(filepath)
+
+        # 1. ML Prediction (Crop Class)
+        raw_crop_class, confidence, all_scores = classifier.predict(filepath)
+        crop_class = map_crop_class(raw_crop_class)
+
+        # --- SMART LOGIC ---
+        status_msg = "success"
+        if confidence < 0.6 and not classifier.simulation_mode:
+            status_msg = "low_confidence"
+        
+        # 2. Rule Engine Diagnosis (Specific Disease)
+        advisor_result = diagnose(symptoms, crop_class if confidence > 0.5 else None)
+
+        disease = advisor_result['disease']
+        severity = advisor_result['severity']
+        
+        # 3. CV Feature Extraction (always run for context)
+        cv_features = extract_features(filepath)
+        
+        # 4. Smart Fallback if unknown
+        if disease in ["Undetermined", "Unknown"]:
+            cv_rule_result = rule_based_cv_diagnosis(cv_features)
+            
+            if cv_rule_result != "Unknown":
+                disease = cv_rule_result
+                severity = "medium"
+            else:
+                disease = "Possible Nutrient Deficiency"
+                severity = "low"
+                
+            advisor_result['medicine'] = "Adjust nutrient balance following soil test recommendations."
+            advisor_result['prevention'] = "Maintain balanced NPK applications and monitor."
+
+        # --- Weather & Severity Scoring Phase 3 ---
+        if manual_temp is not None and manual_hum is not None and manual_rain is not None:
+            weather_data = {"temp": manual_temp, "humidity": manual_hum, "rainfall": manual_rain}
+        elif lat is not None and lon is not None:
+            weather_data = get_weather(lat, lon)
+        else:
+            weather_data = {"temp": 28, "humidity": 65, "rainfall": 10} # fallback defaults
+            
+        weather_risk_level, weather_risk_score = calculate_weather_risk(
+            weather_data['temp'], weather_data['humidity'], weather_data['rainfall']
+        )
+        
+        sev_score, sev_cat, sev_color = calculate_severity_score(
+            leaf_infection, spread_rate, weather_risk_score
+        )
+        
+        # Override severity color based on calculated score
+        severity = sev_color
+
+        # --- Week 3: ChatGPT Advice Layer (now crop-specific) ---
+        ai_advice = get_chatgpt_advice(
+            disease, sev_cat, weather_data,
+            crop_class=crop_class, symptoms=symptoms, cv_features=cv_features
+        )
+
+        # 4. Final Result Assembly
+        result = {
+            'status': status_msg,
+            'crop_class': crop_class,
+            'confidence': confidence,
+            'all_scores': all_scores,
+            'disease': disease,
+            'severity': severity,
+            'medicine': advisor_result['medicine'],
+            'prevention': advisor_result['prevention'],
+            'fertilizer': advisor_result['fertilizer'],
+            'hindi_advice': advisor_result['hindi_advice'],
+            'chatgpt_advice': ai_advice,
+            'timestamp': datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            'weather_risk': weather_risk_level,
+            'weather_data': weather_data,
+            'severity_score': sev_score,
+            'severity_category': sev_cat
+        }
+
+        # --- Week 4: Google Sheets / DB Integrations ---
+        # Log to local CSV
+        try:
+            with open(HISTORY_FILE, 'a', newline='') as f:
+                writer = csv.writer(f)
+                writer.writerow([
+                    result['timestamp'], 
+                    filename, 
+                    crop_class, 
+                    f"{confidence:.2f}", 
+                    result['disease'], 
+                    result['severity']
+                ])
+        except Exception as e:
+            print(f"Log error: {e}")
+
+        # Log to Google Sheets via Webhook
+        log_to_webhook(result)
+
+        return jsonify(result)
+
     except Exception as e:
-        print(f"Log error: {e}")
+        import traceback
+        print(f"❌ CRITICAL ERROR: {str(e)}")
+        print(traceback.format_exc())
+        return jsonify({'error': 'Server Analysis Failed', 'details': str(e)}), 500
 
-    # Log to Google Sheets via Webhook
-    log_to_webhook(result)
-
-    return jsonify(result)
 
 @app.route('/predict_sample', methods=['POST'])
 def predict_sample():
