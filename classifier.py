@@ -42,19 +42,27 @@ class LeafClassifier:
 
         # Real Prediction
         try:
+            print(f"📸 Loading image for prediction: {image_path}")
             image = Image.open(image_path).convert("RGB")
-            image = ImageOps.fit(image, (224, 224), Image.Resampling.LANCZOS)
+            # Using simple resize as requested
+            image = image.resize((224, 224))
             image_array = np.asarray(image)
-            normalized_image = (image_array.astype(np.float32) / 127.5) - 1
+            
+            # Normalization as requested: / 255.0
+            normalized_image = image_array.astype(np.float32) / 255.0
             
             data = np.ndarray(shape=(1, 224, 224, 3), dtype=np.float32)
             data[0] = normalized_image
-
+            
+            print("🧠 Running model.predict...")
             prediction = self.model.predict(data, verbose=0)
             index = np.argmax(prediction)
             
+            confidence = float(prediction[0][index])
+            print(f"✅ Prediction complete: {self.class_names[index]} ({confidence:.2f})")
+            
             all_scores = {self.class_names[i]: float(prediction[0][i]) for i in range(len(self.class_names))}
-            return self.class_names[index], float(prediction[0][index]), all_scores
+            return self.class_names[index], confidence, all_scores
         except Exception as e:
-            print(f"❌ Prediction error: {e}")
+            print(f"❌ Prediction error: {str(e)}")
             return "Error", 0.0, {}
